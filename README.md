@@ -6,6 +6,10 @@ Play Hopf Fiberation
 
 Demo https://r.tiye.me/Quatrefoil-GL/play-hopf/
 
+### Calcit 0.53.0 使用说明
+
+使用正式 Calcit 和 `@calcit/procs` 0.53.0、Quatrefoil 0.3.13、Quaternion 0.2.32、Touch Control 0.0.51、Pointed Prompt 0.0.38 和 JS FFI 0.2.31。升级后重新安装依赖并构建；历史图形可见性问题仍需观察。
+
 The existing web-entry deployment remains at its current rsync path. GitHub
 Actions also uploads the frontend `dist/` assets to
 `https://cos-sh.tiye.me/Quatrefoil-GL/play-hopf/`, with pull-request previews
