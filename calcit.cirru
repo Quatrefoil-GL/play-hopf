@@ -13,21 +13,15 @@
         %{} 'CodeEntry (:doc |)
           :code $ quote $ defcomp comp-container (store)
             let
-                states $ quatrefoil.util.core/require-decoded $ try-decode-map-as
-                  .unwrap $ get store :states
-                  Map Tag app.updater/SceneStateNode
-                cursor $ quatrefoil.util.core/require-decoded $ try-decode-map-as
-                  .unwrap $ get states :cursor
-                  List Tag
-                state $ quatrefoil.util.core/require-decoded $ try-decode-map-as
-                  match (get states :data)
-                    (:some raw) raw
-                    (:none)
-                      {} $ :tab :portal
-                  Map Tag app.updater/SceneStateNode
-                tab $ quatrefoil.util.core/require-decoded $ try-decode-map-as
-                  .unwrap $ get state :tab
-                  , 'Tag
+                states $ match (get store :states)
+                  (:some raw)
+                    if (js-present? raw)
+                      match raw
+                        (Map m) m
+                        _ $ {} $ :cursor ([])
+                      {} $ :cursor $ []
+                  (:none)
+                    {} $ :cursor $ []
                 scaled 0.01
               scene ({})
                 group
@@ -35,13 +29,13 @@
                     :scale $ [] scaled scaled scaled
                     :position $ [] -0.4 1 -0.4
                   ambient-light $ {} $ :color 0x666666
-                  comp-hopf $ quatrefoil.util.core/require-decoded $ try-decode-map-as (>> states :hopf) (Map Tag app.updater/SceneStateNode)
+                  comp-hopf $ >> states :hopf
                   point-light $ {} (:color 0xffffff) (:intensity 1.4) (:distance 200)
                     :position $ [] 20 40 50
                   point-light $ {} (:color 0xffffff) (:intensity 2) (:distance 200)
                     :position $ [] 0 60 0
           :examples $ []
-          :schema $ quote $ Fn (Map Tag app.updater/SceneStateNode) (-> quatrefoil.schema/Component)
+          :schema $ quote $ Fn quatrefoil.schema/StateMap (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.container
           :require
@@ -84,21 +78,8 @@
                 cursor $ quatrefoil.util.core/require-decoded $ try-decode-map-as
                   .unwrap $ get states :cursor
                   List Tag
-                state $ quatrefoil.util.core/require-decoded $ try-decode-map-as
-                  match (get states :data)
-                    (:some raw)
-                      match raw
-                        (Bool value)
-                          if value raw $ {}
-                            :from $ [] 0 0
-                            :r0 1
-                            :delta-r 0
-                            :size 10
-                            :scale 10
-                            :layers 1
-                            :spiral? false
-                        _ raw
-                    (:none)
+                state $ let
+                    default-state $ decode-map-as
                       {}
                         :from $ [] 0 0
                         :r0 1
@@ -107,7 +88,14 @@
                         :scale 10
                         :layers 1
                         :spiral? false
-                  Map Tag app.comp.hopf/HopfControlValue
+                      Map Tag app.comp.hopf/HopfControlValue
+                  match (get states :data)
+                    (:some raw)
+                      match
+                        try-decode-map-as raw $ Map Tag app.comp.hopf/HopfControlValue
+                        (:ok decoded) decoded
+                        (:err _) default-state
+                    (:none) default-state
                 size $ ceil $ as-number
                   .unwrap $ get state :size
                 layers $ ceil $ as-number
@@ -130,57 +118,43 @@
                     {} (:label |From) (:speed 2) (:color 0xffff55) (:show-text? true) (:fract-length 1) (:value center)
                       :position $ [] 0 10 0
                     fn (v d!)
-                      hint-fn $ Fn (List Number)
-                        Fn (List Tag) (Map Tag HopfControlValue) (-> Unit)
-                        -> Unit
+                      hint-fn $ Fn (List Number) quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                       d! cursor $ assoc state :from v
                   comp-value
                     {} (:speed 2) (:color 0x5555ff) (:label |r0) (:show-text? true) (:fract-length 0) (:value r0)
                       :position $ [] 34 0 0
                     fn (v d!)
-                      hint-fn $ Fn Number
-                        Fn (List Tag) (Map Tag HopfControlValue) (-> Unit)
-                        -> Unit
+                      hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                       d! cursor $ assoc state :r0 v
                   comp-value
                     {} (:speed 4) (:color 0xaaaaff) (:label |size) (:show-text? true) (:fract-length 0) (:value size)
                       :position $ [] 40 0 0
                     fn (v d!)
-                      hint-fn $ Fn Number
-                        Fn (List Tag) (Map Tag HopfControlValue) (-> Unit)
-                        -> Unit
+                      hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                       d! cursor $ assoc state :size v
                   comp-value
                     {} (:speed 4) (:color 0x5555ff) (:label |scale) (:show-text? true) (:fract-length 0) (:value scale)
                       :position $ [] 44 0 0
                     fn (v d!)
-                      hint-fn $ Fn Number
-                        Fn (List Tag) (Map Tag HopfControlValue) (-> Unit)
-                        -> Unit
+                      hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                       d! cursor $ assoc state :scale v
                   comp-value
                     {} (:speed 4) (:color 0x55ffaa) (:label |delta-r) (:show-text? true) (:fract-length 0) (:value d-r)
                       :position $ [] 44 -4 0
                     fn (v d!)
-                      hint-fn $ Fn Number
-                        Fn (List Tag) (Map Tag HopfControlValue) (-> Unit)
-                        -> Unit
+                      hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                       d! cursor $ assoc state :delta-r v
                   comp-value
                     {} (:speed 4) (:color 0x5555ff) (:label |layers) (:show-text? true) (:fract-length 0) (:value layers)
                       :position $ [] 48 -4 0
                     fn (v d!)
-                      hint-fn $ Fn Number
-                        Fn (List Tag) (Map Tag HopfControlValue) (-> Unit)
-                        -> Unit
+                      hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                       d! cursor $ assoc state :layers v
                   comp-switch
                     {} (:color 0xaaffdd) (:label |spiral?) (:show-text? true) (:fract-length 0) (:value spiral?)
                       :position $ [] 48 8 0
                     fn (v d!)
-                      hint-fn $ Fn Bool
-                        Fn (List Tag) (Map Tag HopfControlValue) (-> Unit)
-                        -> Unit
+                      hint-fn $ Fn Bool quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                       d! cursor $ assoc state :spiral? v
                 sphere $ {} (:radius 0.4) (:emissive 0xffffff) (:metalness 0.8) (:color 0x00ff00) (:emissiveIntensity 1) (:roughness 0)
                   :position $ [] 0 0 0
@@ -190,8 +164,13 @@
                     hint-fn $ Fn Number $ -> quatrefoil.schema/Shape
                     let
                         r $ + r0 $ * idx d-r
-                      tube $ {} (:points-fn lowed-circle-fn)
-                        :factor $ HopfCircle :center center3 :vx ([] r 0 0) :vy ([] 0 r 0) :scale scale
+                      tube $ {}
+                        :points-fn $ quatrefoil.schema/CurveFn :tube lowed-circle-fn
+                        :factor $ {}
+                          :center $ [] center-x center-y 0
+                          :vx $ [] r 0 0
+                          :vy $ [] 0 r 0
+                          :scale scale
                         :radius 0.04
                         :tubular-segments 80
                         :radial-segments 8
@@ -238,8 +217,22 @@
                                 * w $ sin th2
                                 , h
                               Tuple Number Number Number
-                          tube $ {} (:points-fn lowed-circle-fn)
-                            :factor $ HopfCircle :center rail-center :vx vx :vy vy :scale scale
+                          tube $ {}
+                            :points-fn $ quatrefoil.schema/CurveFn :tube lowed-circle-fn
+                            :factor $ {}
+                              :center $ []
+                                * rail-r $ cos th
+                                * rail-r $ sin th
+                                , 0
+                              :vx $ []
+                                * r $ cos th
+                                * r $ sin th
+                                , 0
+                              :vy $ []
+                                * w $ cos th2
+                                * w $ sin th2
+                                , h
+                              :scale scale
                             :radius 0.08
                             :tubular-segments $ if
                               > (* scale r) 10
@@ -251,7 +244,7 @@
                               :opacity 1
                               :transparent true
           :examples $ []
-          :schema $ quote $ Fn (Map Tag app.updater/SceneStateNode) (-> quatrefoil.schema/Component)
+          :schema $ quote $ Fn quatrefoil.schema/StateMap (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
         'const-2PI $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def const-2PI (&* 2 &PI)
           :examples $ []
@@ -279,12 +272,33 @@
           :examples $ []
           :schema $ quote $ Fn (List Number) Number (-> Number)
         'lowed-circle-fn $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn lowed-circle-fn (t factor)
+          :code $ quote $ defn lowed-circle-fn (t raw-factor)
             let
-                center $ :center factor
-                vx $ :vx factor
-                vy $ :vy factor
-                scale $ :scale factor
+                m $ match raw-factor
+                  (Map v) v
+                  _ $ raise "|Expected map factor for HopfCircle"
+                read-vec $ fn (k)
+                  hint-fn $ Fn Tag $ -> (List Number)
+                  match (get m k)
+                    (:some v)
+                      match v
+                        (List xs)
+                          map xs $ fn (item)
+                            hint-fn $ Fn quatrefoil.schema/PropValue $ -> Number
+                            match item
+                              (Number n) n
+                              _ 0
+                        _ $ [] 0 0 0
+                    (:none) ([] 0 0 0)
+                center $ read-vec :center
+                vx $ read-vec :vx
+                vy $ read-vec :vy
+                scale $ match (get m :scale)
+                  (:some v)
+                    match v
+                      (Number n) n
+                      _ 1
+                  (:none) 1
                 th $ * t const-2PI
                 cos-v $ cos th
                 sin-v $ sin th
@@ -299,8 +313,8 @@
                   * cos-v $ list-number-at vx 1
                   * sin-v $ list-number-at vy 1
           :examples $ []
-          :schema $ quote $ Fn Number HopfCircle
-            -> $ Tuple Number Number Number
+          :schema $ quote $ Fn Number quatrefoil.schema/PropValue
+            -> $ List Number
         'math-atan $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn math-atan (x)
             quatrefoil.util.core/require-decoded $ try-decode-map-as (js/Math.atan x) 'Number
@@ -320,7 +334,7 @@
             {} $ :states $ {}
               :cursor $ []
           :examples $ []
-          :schema $ quote $ Ref (Map Tag app.updater/SceneStateNode)
+          :schema $ quote $ Ref quatrefoil.schema/StateMap
         'MobileDetectHost $ %{} 'CodeEntry (:doc |)
           :code $ quote $ deftrait MobileDetectHost
             .mobile? $ Fn app.main/MobileDetectHost $ -> (JsNullish String)
@@ -347,7 +361,8 @@
           :examples $ []
           :schema $ quote $ Fn Action Payload (-> Unit) (:generics Action Payload) (:features :js-ffi :state) (:open :decode)
         'main! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn main! () (calcit.js/load-console-formatter!) (inject-tree-methods)
+          :code $ quote $ defn main! () (calcit.js/load-console-formatter!)
+            (js-cast inject_tree_methods (Fn (-> Unit)))
             set-perspective-camera! $ {} (:fov 40) (:near 0.1) (:far 100)
               :position $ [] 0 1 1
               :aspect $ / (viewport-width) (viewport-height)
@@ -355,7 +370,8 @@
                 canvas-el $
                   query-selector |canvas
                   , .unwrap
-              init-renderer! canvas-el $ {} $ :background 0x110022
+              init-renderer! (js-ffi.contract/expect-object |canvas canvas-el)
+                {} $ :background 0x110022
             render-app!
             add-watch! *store :changes $ fn (store prev) (render-app!)
             calcit.js/set! js/window.onkeydown handle-key-event
@@ -374,14 +390,17 @@
           :schema $ quote $ Fn (-> Bool) (:features :js-ffi)
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (js-present? build-errors) (hud! |error build-errors)
-              do (hud! |ok~ nil) (clear-cache!)
-                when (mobile?) (clear-control-loop!) (handle-control-events)
-                remove-watch! *store :changes
-                add-watch! *store :changes $ fn (store prev) (render-app!)
-                render-app!
-                calcit.js/set! js/window.onkeydown handle-key-event
-                println |Code-updated.
+            let
+                show! $ js-cast hud! $ Fn String (JsNullish String) (-> Unit)
+              if (js-present? build-errors)
+                show! |error $ str build-errors
+                do (show! |ok~ nil) (clear-cache!)
+                  when (mobile?) (clear-control-loop!) (handle-control-events)
+                  remove-watch! *store :changes
+                  add-watch! *store :changes $ fn (store prev) (render-app!)
+                  render-app!
+                  calcit.js/set! js/window.onkeydown handle-key-event
+                  println |Code-updated.
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
@@ -393,7 +412,6 @@
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.main
           :require
-            |@quatrefoil/utils :refer $ inject-tree-methods
             quatrefoil.core :refer $ render-canvas! init-controls! *global-tree clear-cache! init-renderer! handle-key-event handle-control-events
             app.comp.container :refer $ comp-container
             app.updater :refer $ updater
@@ -404,6 +422,7 @@
             |./calcit.build-errors :default build-errors
             quatrefoil.dsl.object3d-dom :refer $ set-perspective-camera!
             js-ffi.browser :refer $ viewport-width viewport-height query-selector
+            |@quatrefoil/utils :refer $ inject_tree_methods
     'app.updater $ %{} 'FileEntry
       :defs $ {}
         'SceneStateAtom $ %{} 'CodeEntry (:doc |)
@@ -420,12 +439,9 @@
           :schema $ quote UnionDef
         'updater $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn updater (store path state)
-            decode-map-as
-              update-states store $ [] path state
-              Map Tag SceneStateNode
+            update-states store $ [] path state
           :examples $ []
-          :schema $ quote $ Fn (Map Tag SceneStateNode) (List Tag) (Map Tag SceneStateValue)
-            -> $ Map Tag SceneStateNode
+          :schema $ quote $ Fn quatrefoil.schema/StateMap (List Tag) (Map Tag SceneStateValue) (-> quatrefoil.schema/StateMap) (:features :js-ffi)
           :tests $ [] $ %{} 'TestEntry (:name |typed-nested-scene-state)
             :code $ quote $ let
                 store $ {} $ :states
