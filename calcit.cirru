@@ -118,50 +118,50 @@
                     {} (:label |From) (:speed 2) (:color 0xffff55) (:show-text? true) (:fract-length 1) (:value center)
                       :position $ [] 0 10 0
                     fn (v d!)
-                      hint-fn $ Fn (List Number) quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                      fn-type $ Fn (List Number) quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                       d! cursor $ assoc state :from v
                   comp-value
                     {} (:speed 2) (:color 0x5555ff) (:label |r0) (:show-text? true) (:fract-length 0) (:value r0)
                       :position $ [] 34 0 0
                     fn (v d!)
-                      hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                      fn-type $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                       d! cursor $ assoc state :r0 v
                   comp-value
                     {} (:speed 4) (:color 0xaaaaff) (:label |size) (:show-text? true) (:fract-length 0) (:value size)
                       :position $ [] 40 0 0
                     fn (v d!)
-                      hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                      fn-type $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                       d! cursor $ assoc state :size v
                   comp-value
                     {} (:speed 4) (:color 0x5555ff) (:label |scale) (:show-text? true) (:fract-length 0) (:value scale)
                       :position $ [] 44 0 0
                     fn (v d!)
-                      hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                      fn-type $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                       d! cursor $ assoc state :scale v
                   comp-value
                     {} (:speed 4) (:color 0x55ffaa) (:label |delta-r) (:show-text? true) (:fract-length 0) (:value d-r)
                       :position $ [] 44 -4 0
                     fn (v d!)
-                      hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                      fn-type $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                       d! cursor $ assoc state :delta-r v
                   comp-value
                     {} (:speed 4) (:color 0x5555ff) (:label |layers) (:show-text? true) (:fract-length 0) (:value layers)
                       :position $ [] 48 -4 0
                     fn (v d!)
-                      hint-fn $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                      fn-type $ Fn Number quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                       d! cursor $ assoc state :layers v
                   comp-switch
                     {} (:color 0xaaffdd) (:label |spiral?) (:show-text? true) (:fract-length 0) (:value spiral?)
                       :position $ [] 48 8 0
                     fn (v d!)
-                      hint-fn $ Fn Bool quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
+                      fn-type $ Fn Bool quatrefoil.schema/DispatchFn (-> Unit) (:features :io :js-ffi :state)
                       d! cursor $ assoc state :spiral? v
                 sphere $ {} (:radius 0.4) (:emissive 0xffffff) (:metalness 0.8) (:color 0x00ff00) (:emissiveIntensity 1) (:roughness 0)
                   :position $ [] 0 0 0
                   :material $ {} (:kind :mesh-basic) (:color 0xffffff) (:opacity 0.3) (:transparent true)
                 group ({}) & $ -> layers (range)
                   map $ fn (idx)
-                    hint-fn $ Fn Number $ -> quatrefoil.schema/Shape
+                    fn-type $ Fn Number $ -> quatrefoil.schema/Shape
                     let
                         r $ + r0 $ * idx d-r
                       tube $ {}
@@ -178,10 +178,10 @@
                         :material $ {} (:kind :mesh-standard) (:color 0x7777ff) (:opacity 0.4) (:transparent true)
                 group ({}) & $ -> layers (range)
                   map $ fn (layer-idx)
-                    hint-fn $ Fn Number $ -> quatrefoil.schema/Shape
+                    fn-type $ Fn Number $ -> quatrefoil.schema/Shape
                     group ({}) & $ -> size (range)
                       map $ fn (idx)
-                        hint-fn $ Fn Number $ -> quatrefoil.schema/Shape
+                        fn-type $ Fn Number $ -> quatrefoil.schema/Shape
                         let
                             r1 $ + r0 (* d-r layer-idx)
                               if spiral?
@@ -278,13 +278,13 @@
                   (Map v) v
                   _ $ raise "|Expected map factor for HopfCircle"
                 read-vec $ fn (k)
-                  hint-fn $ Fn Tag $ -> (List Number)
+                  fn-type $ Fn Tag $ -> (List Number)
                   match (get m k)
                     (:some v)
                       match v
                         (List xs)
                           map xs $ fn (item)
-                            hint-fn $ Fn quatrefoil.schema/PropValue $ -> Number
+                            fn-type $ Fn quatrefoil.schema/PropValue $ -> Number
                             match item
                               (Number n) n
                               _ 0

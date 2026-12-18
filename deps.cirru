@@ -1,5 +1,5 @@
 
-{} (:calcit-version |0.66.0)
+{} (:calcit-version |0.67.0)
   :version |0.0.6
   :dependencies $ {} (|Quatrefoil-GL/quatrefoil |0.3.24)
     |Triadica/touch-control |0.0.65
