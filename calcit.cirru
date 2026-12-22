@@ -3,14 +3,12 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :feature-policy $ {}
+    {} (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
       :modules $ [] |touch-control/ |pointed-prompt/ |quatrefoil/ |quaternion/ |js-ffi/
-      :type-slots $ {}
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {} $ 'comp-container
-        %{} 'CodeEntry (:doc |)
+        %{} 'CodeEntry
           :code $ quote $ defcomp comp-container (store)
             let
                 states $ match (get store :states)
@@ -34,45 +32,38 @@
                     :position $ [] 20 40 50
                   point-light $ {} (:color 0xffffff) (:intensity 2) (:distance 200)
                     :position $ [] 0 60 0
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.container
-          :require
-            quatrefoil.alias :refer $ group box sphere point-light ambient-light perspective-camera scene text
-            quatrefoil.core :refer $ defcomp >>
-            app.comp.hopf :refer $ comp-hopf
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.container $ :require
+          quatrefoil.alias :refer $ group box sphere point-light ambient-light perspective-camera scene text
+          quatrefoil.core :refer $ defcomp >>
+          app.comp.hopf :refer $ comp-hopf
     'app.comp.hopf $ %{} 'FileEntry
       :defs $ {}
-        'HopfCircle $ %{} 'CodeEntry (:doc |)
+        'HopfCircle $ %{} 'CodeEntry
           :code $ quote $ defstruct HopfCircle
             :center $ Tuple Number Number Number
             :vx $ Tuple Number Number Number
             :vy $ Tuple Number Number Number
             :scale Number
-          :examples $ []
           :schema $ quote StructDef
-        'HopfControlValue $ %{} 'CodeEntry (:doc |)
+        'HopfControlValue $ %{} 'CodeEntry
           :code $ quote $ defunion HopfControlValue Number Bool (List Number)
-          :examples $ []
           :schema $ quote UnionDef
-        'as-bool $ %{} 'CodeEntry (:doc |)
+        'as-bool $ %{} 'CodeEntry
           :code $ quote $ defn as-bool (value)
             quatrefoil.util.core/require-decoded $ try-decode-map-as value 'Bool
-          :examples $ []
           :schema $ quote $ Fn HopfControlValue (-> Bool)
-        'as-number $ %{} 'CodeEntry (:doc |)
+        'as-number $ %{} 'CodeEntry
           :code $ quote $ defn as-number (value)
             quatrefoil.util.core/require-decoded $ try-decode-map-as value 'Number
-          :examples $ []
           :schema $ quote $ Fn HopfControlValue (-> Number)
-        'as-number-list $ %{} 'CodeEntry (:doc |)
+        'as-number-list $ %{} 'CodeEntry
           :code $ quote $ defn as-number-list (value)
             quatrefoil.util.core/require-decoded $ try-decode-map-as value $ List Number
-          :examples $ []
           :schema $ quote $ Fn HopfControlValue
             -> $ List Number
-        'comp-hopf $ %{} 'CodeEntry (:doc |)
+        'comp-hopf $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-hopf (states)
             let
                 cursor $ quatrefoil.util.core/require-decoded $ try-decode-map-as
@@ -243,13 +234,11 @@
                               :color $ layer-color layer-idx
                               :opacity 1
                               :transparent true
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap (-> quatrefoil.schema/Component) (:features :io :js-ffi :state)
-        'const-2PI $ %{} 'CodeEntry (:doc |)
+        'const-2PI $ %{} 'CodeEntry
           :code $ quote $ def const-2PI (&* 2 &PI)
-          :examples $ []
           :schema $ quote Number
-        'get-angle $ %{} 'CodeEntry (:doc |)
+        'get-angle $ %{} 'CodeEntry
           :code $ quote $ defn get-angle (x y)
             cond
                 > x 0
@@ -259,19 +248,16 @@
               (> y 0) (* 0.5 &PI)
               (< y 0) (* -0.5 &PI)
               true 0
-          :examples $ []
           :schema $ quote $ Fn Number Number (-> Number)
-        'layer-color $ %{} 'CodeEntry (:doc |)
+        'layer-color $ %{} 'CodeEntry
           :code $ quote $ defn layer-color (idx)
             match idx (0 0xaaaa00) (1 0x685aff) (2 0x00ff85) (3 0x00fff9) (4 0xff66aa) (_ 0xaaaaff)
-          :examples $ []
           :schema $ quote $ Fn Number (-> Number)
-        'list-number-at $ %{} 'CodeEntry (:doc |)
+        'list-number-at $ %{} 'CodeEntry
           :code $ quote $ defn list-number-at (xs idx)
             (nth xs idx) .unwrap
-          :examples $ []
           :schema $ quote $ Fn (List Number) Number (-> Number)
-        'lowed-circle-fn $ %{} 'CodeEntry (:doc |)
+        'lowed-circle-fn $ %{} 'CodeEntry
           :code $ quote $ defn lowed-circle-fn (t raw-factor)
             let
                 m $ match raw-factor
@@ -312,37 +298,32 @@
                 negate $ * scale $ + (list-number-at center 1)
                   * cos-v $ list-number-at vx 1
                   * sin-v $ list-number-at vy 1
-          :examples $ []
           :schema $ quote $ Fn Number quatrefoil.schema/PropValue
             -> $ List Number
-        'math-atan $ %{} 'CodeEntry (:doc |)
+        'math-atan $ %{} 'CodeEntry
           :code $ quote $ defn math-atan (x)
             quatrefoil.util.core/require-decoded $ try-decode-map-as (js/Math.atan x) 'Number
-          :examples $ []
           :schema $ quote $ Fn Number (-> Number) (:features :js-ffi)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.hopf
-          :require
-            quatrefoil.alias :refer $ group box sphere text line tube point-light
-            quatrefoil.core :refer $ defcomp
-            quaternion.complex :refer $ &c* &c+ &c- c-length complex
-            quatrefoil.comp.control :refer $ comp-value comp-value-2d comp-switch
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.hopf $ :require
+          quatrefoil.alias :refer $ group box sphere text line tube point-light
+          quatrefoil.core :refer $ defcomp
+          quaternion.complex :refer $ &c* &c+ &c- c-length complex
+          quatrefoil.comp.control :refer $ comp-value comp-value-2d comp-switch
     'app.main $ %{} 'FileEntry
       :defs $ {}
-        '*store $ %{} 'CodeEntry (:doc |)
+        '*store $ %{} 'CodeEntry
           :code $ quote $ defref *store
             {} $ :states $ {}
               :cursor $ []
-          :examples $ []
           :schema $ quote $ Ref quatrefoil.schema/StateMap
-        'MobileDetectHost $ %{} 'CodeEntry (:doc |)
+        'MobileDetectHost $ %{} 'CodeEntry
           :code $ quote $ deftrait MobileDetectHost
             .mobile? $ Fn app.main/MobileDetectHost $ -> (JsNullish String)
-          :examples $ []
           :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
             :names $ {} $ :mobile? |mobile
           :schema $ quote Trait
-        'dispatch! $ %{} 'CodeEntry (:doc |)
+        'dispatch! $ %{} 'CodeEntry
           :code $ quote $ defn dispatch! (op op-data)
             if (list? op)
               reset! *store $ updater @*store
@@ -359,9 +340,8 @@
                 , &unit
             render-app!
             , &unit
-          :examples $ []
           :schema $ quote $ Fn Action Payload (-> Unit) (:generics Action Payload) (:features :io :js-ffi :state) (:open :decode)
-        'main! $ %{} 'CodeEntry (:doc |)
+        'main! $ %{} 'CodeEntry
           :code $ quote $ defn main! () (calcit.js/load-console-formatter!)
             (js-cast inject_tree_methods (Fn (-> Unit)))
             set-perspective-camera! $ {} (:fov 40) (:near 0.1) (:far 100)
@@ -379,16 +359,14 @@
             handle-control-events
             init-controls!
             println |App-started!
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'mobile? $ %{} 'CodeEntry (:doc |)
+        'mobile? $ %{} 'CodeEntry
           :code $ quote $ defn mobile? ()
             let
                 detector $ js-cast (calcit.js/new mobile-detect js/window.navigator.userAgent) 'app.main/MobileDetectHost
               js-present? $ detector .mobile?
-          :examples $ []
           :schema $ quote $ Fn (-> Bool) (:features :js-ffi)
-        'reload! $ %{} 'CodeEntry (:doc |)
+        'reload! $ %{} 'CodeEntry
           :code $ quote $ defn reload! ()
             let
                 show! $ js-cast hud! $ Fn String (JsNullish String) (-> Unit)
@@ -400,45 +378,38 @@
                   calcit.js/set! js/window.onkeydown handle-key-event
                   println |Code-updated.
             , &unit
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
-        'render-app! $ %{} 'CodeEntry (:doc |)
+        'render-app! $ %{} 'CodeEntry
           :code $ quote $ defn render-app! () (; println "|Render app:")
             render-canvas! (comp-container @*store) dispatch!
-          :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :state)
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.main
-          :require
-            quatrefoil.core :refer $ render-canvas! init-controls! *global-tree clear-cache! init-renderer! handle-key-event handle-control-events
-            app.comp.container :refer $ comp-container
-            app.updater :refer $ updater
-            |three :as THREE
-            touch-control.core :refer $ render-control! start-control-loop! clear-control-loop!
-            |mobile-detect :default mobile-detect
-            |bottom-tip :default hud!
-            |./calcit.build-errors :default build-errors
-            quatrefoil.dsl.object3d-dom :refer $ set-perspective-camera!
-            js-ffi.browser :refer $ viewport-width viewport-height query-selector
-            |@quatrefoil/utils :refer $ inject_tree_methods
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.main $ :require
+          quatrefoil.core :refer $ render-canvas! init-controls! *global-tree clear-cache! init-renderer! handle-key-event handle-control-events
+          app.comp.container :refer $ comp-container
+          app.updater :refer $ updater
+          |three :as THREE
+          touch-control.core :refer $ render-control! start-control-loop! clear-control-loop!
+          |mobile-detect :default mobile-detect
+          |bottom-tip :default hud!
+          |./calcit.build-errors :default build-errors
+          quatrefoil.dsl.object3d-dom :refer $ set-perspective-camera!
+          js-ffi.browser :refer $ viewport-width viewport-height query-selector
+          |@quatrefoil/utils :refer $ inject_tree_methods
     'app.updater $ %{} 'FileEntry
       :defs $ {}
-        'SceneStateAtom $ %{} 'CodeEntry (:doc |)
+        'SceneStateAtom $ %{} 'CodeEntry
           :code $ quote $ defunion SceneStateAtom Tag Number
-          :examples $ []
           :schema $ quote UnionDef
-        'SceneStateNode $ %{} 'CodeEntry (:doc |)
+        'SceneStateNode $ %{} 'CodeEntry
           :code $ quote $ defunion SceneStateNode Tag Number Bool (List SceneStateAtom) (Map Tag SceneStateNode)
-          :examples $ []
           :schema $ quote UnionDef
-        'SceneStateValue $ %{} 'CodeEntry (:doc |)
+        'SceneStateValue $ %{} 'CodeEntry
           :code $ quote $ defunion SceneStateValue Tag app.comp.hopf/HopfControlValue
-          :examples $ []
           :schema $ quote UnionDef
-        'updater $ %{} 'CodeEntry (:doc |)
+        'updater $ %{} 'CodeEntry
           :code $ quote $ defn updater (store path state)
             update-states store $ [] path state
-          :examples $ []
           :schema $ quote $ Fn quatrefoil.schema/StateMap (List Tag) (Map Tag SceneStateValue) (-> quatrefoil.schema/StateMap) (:features :js-ffi)
           :tests $ [] $ %{} 'TestEntry (:name |typed-nested-scene-state)
             :code $ quote $ let
@@ -455,6 +426,6 @@
                     :hopf $ {} $ :data state
               assert= expected next
             :tags $ #{} :unit
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.updater
-          :require $ quatrefoil.cursor :refer $ update-states
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.updater $ :require
+          quatrefoil.cursor :refer $ update-states
