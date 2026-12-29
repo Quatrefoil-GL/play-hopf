@@ -3,8 +3,8 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :modules $ [] |touch-control/ |pointed-prompt/ |quatrefoil/ |quaternion/ |js-ffi/
+    {} (:init-fn 'app.main/main!) (:reload-fn 'app.main/reload!) (:target :browser)
+      :modules $ []
   :files $ {}
     'app.comp.container $ %{} 'FileEntry
       :defs $ {} $ 'comp-container
@@ -66,9 +66,10 @@
         'comp-hopf $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-hopf (states)
             let
-                cursor $ quatrefoil.util.core/require-decoded $ try-decode-map-as
-                  .unwrap $ get states :cursor
-                  List Tag
+                cursor $ match (get states :cursor)
+                  (:some raw)
+                    quatrefoil.util.core/require-decoded $ try-decode-map-as raw $ List Tag
+                  (:none) ([])
                 state $ let
                     default-state $ decode-map-as
                       {}
@@ -87,19 +88,31 @@
                         (:ok decoded) decoded
                         (:err _) default-state
                     (:none) default-state
-                size $ ceil $ as-number
-                  .unwrap $ get state :size
-                layers $ ceil $ as-number
-                  .unwrap $ get state :layers
-                r0 $ as-number $ .unwrap (get state :r0)
-                d-r $ as-number $ .unwrap (get state :delta-r)
-                center $ as-number-list $ .unwrap (get state :from)
+                size $ ceil $ match (get state :size)
+                  (:some v) (as-number v)
+                  (:none) 10
+                layers $ ceil $ match (get state :layers)
+                  (:some v) (as-number v)
+                  (:none) 1
+                r0 $ match (get state :r0)
+                  (:some v) (as-number v)
+                  (:none) 1
+                d-r $ match (get state :delta-r)
+                  (:some v) (as-number v)
+                  (:none) 0
+                center $ match (get state :from)
+                  (:some v) (as-number-list v)
+                  (:none) ([] 0 0)
                 center-x $ list-number-at center 0
                 center-y $ list-number-at center 1
                 center3 $ assert-type ([] center-x center-y 0) (Tuple Number Number Number)
                 th-step $ / (* 2 &PI) size
-                scale $ as-number $ .unwrap (get state :scale)
-                spiral? $ as-bool $ .unwrap (get state :spiral?)
+                scale $ match (get state :scale)
+                  (:some v) (as-number v)
+                  (:none) 10
+                spiral? $ match (get state :spiral?)
+                  (:some v) (as-bool v)
+                  (:none) false
               group ({})
                 point-light $ {} (:color 0xffffff) (:intensity 10) (:distance 600)
                   :position $ [] 0 10 0
@@ -255,7 +268,7 @@
           :schema $ quote $ Fn Number (-> Number)
         'list-number-at $ %{} 'CodeEntry
           :code $ quote $ defn list-number-at (xs idx)
-            (nth xs idx) .unwrap
+            .unwrap-or (nth xs idx) 0
           :schema $ quote $ Fn (List Number) Number (-> Number)
         'lowed-circle-fn $ %{} 'CodeEntry
           :code $ quote $ defn lowed-circle-fn (t raw-factor)
@@ -348,9 +361,9 @@
               :position $ [] 0 1 1
               :aspect $ / (viewport-width) (viewport-height)
             let
-                canvas-el $
-                  query-selector |canvas
-                  , .unwrap
+                canvas-el $ match (query-selector |canvas)
+                  (:some el) el
+                  (:none) (raise "|Missing canvas element")
               init-renderer! (js-ffi.contract/expect-object |canvas canvas-el)
                 {} $ :background 0x110022
             render-app!
@@ -372,7 +385,10 @@
                 show! $ js-cast hud! $ Fn String (JsNullish String) (-> Unit)
               if (js-present? build-errors)
                 show! |error $ str build-errors
-                do (show! |ok~ nil) (clear-cache!)
+                do
+                    js-cast hud! $ Fn String $ -> Unit
+                    , |ok~
+                  clear-cache!
                   when (mobile?) (clear-control-loop!) (handle-control-events)
                   render-app!
                   calcit.js/set! js/window.onkeydown handle-key-event
@@ -415,10 +431,12 @@
             :code $ quote $ let
                 store $ {} $ :states
                   {} $ :cursor $ []
-                state $ {}
-                  :from $ [] 1 2
-                  :spiral? true
-                  :layers 3
+                state $ decode-map-as
+                  {}
+                    :from $ [] 1 2
+                    :spiral? true
+                    :layers 3
+                  Map Tag SceneStateValue
                 next $ updater store ([] :hopf) state
                 expected $ {} $ :states
                   {}
